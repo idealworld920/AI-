@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-pretendard: "Pretendard", ui-sans-serif, system-ui, sans-serif;
+  --font-myeongjo: "Nanum Myeongjo", serif;
+  --font-gowun: "Gowun Dodum", sans-serif;
+  --font-jua: "Jua", sans-serif;
+
+  --color-brand-light: #F4F5F9;
+  --color-brand-dark: #0A0E1A;
+  --color-accent: #3A64FF;
+  --color-accent-glow: rgba(58, 100, 255, 0.5);
+  
+  --color-orb-gold: #FAD02C;
+  --color-orb-indigo: #3A64FF;
+  --color-orb-lavender: #B39DDB;
+  
+  --color-glass-light: rgba(255, 255, 255, 0.4);
+  --color-glass-dark: rgba(255, 255, 255, 0.08);
+  --color-glass-border-light: rgba(255, 255, 255, 0.7);
+  --color-glass-border-dark: rgba(255, 255, 255, 0.1);
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-glass-light dark:bg-glass-dark backdrop-blur-md border border-glass-border-light dark:border-glass-border-dark shadow-[0_8px_32px_0_rgba(31,38,135,0.07)];
+  }
+  
+  .glow-text {
+    text-shadow: 0 0 10px var(--color-accent-glow);
+  }
+  
+  .glow-box {
+    box-shadow: 0 0 20px var(--color-accent-glow);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 4px;
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+html, body {
+  @apply bg-[#F4F5F9] dark:bg-[#0A0E1A] text-[#1E2229] dark:text-[#FFFFFF] antialiased;
+  font-family: var(--font-pretendard);
+  height: 100%;
+}
+
+#root {
+  height: 100%;
+}
+

@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidStringLength(str, maxLen) {
+      return str is string && str.size() <= maxLen;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidPost(data) {
+      return data.keys().hasAll(['userId', 'authorNick', 'authorAvatarId', 'hz', 'content', 'lightCount', 'hugCount', 'isAiReplied', 'createdAt'])
+        && data.keys().size() == 9
+        && isValidStringLength(data.userId, 100)
+        && isValidStringLength(data.authorNick, 50)
+        && data.authorAvatarId is number
+        && data.hz is number
+        && isValidStringLength(data.content, 2000)
+        && data.lightCount is number
+        && data.hugCount is number
+        && data.isAiReplied is bool
+        && data.createdAt is number;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['userId', 'authorNick', 'authorAvatarId', 'content', 'isAi', 'createdAt'])
+        && data.keys().size() == 6
+        && isValidStringLength(data.userId, 100)
+        && isValidStringLength(data.authorNick, 50)
+        && data.authorAvatarId is number
+        && isValidStringLength(data.content, 2000)
+        && data.isAi is bool
+        && data.createdAt is number;
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isValidId(postId) && isValidPost(incoming())
+        && incoming().lightCount == 0 && incoming().hugCount == 0;
+      allow update: if isValidId(postId) && (
+        (incoming().diff(existing()).affectedKeys().hasOnly(['lightCount']) && incoming().lightCount == existing().lightCount + 1) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['hugCount']) && incoming().hugCount == existing().hugCount + 1) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['isAiReplied']))
+      );
+      allow delete: if isValidId(postId) && existing().userId == 'anonymous';
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isValidId(commentId) && isValidComment(incoming())
+          && exists(/databases/$(database)/documents/posts/$(postId));
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

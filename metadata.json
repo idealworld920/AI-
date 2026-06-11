@@ -1,0 +1,6 @@
+{
+  "name": "Orb-Ean (오브 이안)",
+  "description": "A futuristic and calming AI counseling app for young adults.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

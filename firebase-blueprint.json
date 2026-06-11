@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Post": {
+      "title": "Post",
+      "description": "A community post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorNick": { "type": "string" },
+        "authorAvatarId": { "type": "number" },
+        "hz": { "type": "number" },
+        "content": { "type": "string" },
+        "lightCount": { "type": "number" },
+        "hugCount": { "type": "number" },
+        "isAiReplied": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "authorNick", "authorAvatarId", "hz", "content", "lightCount", "hugCount", "isAiReplied", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A comment on a post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorNick": { "type": "string" },
+        "authorAvatarId": { "type": "number" },
+        "content": { "type": "string" },
+        "isAi": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "authorNick", "authorAvatarId", "content", "isAi", "createdAt"]
+    }
+  },
+  "firestore": {
+    "posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Community posts collection"
+    },
+    "posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on a post"
+    }
+  }
+}
