@@ -61,7 +61,8 @@
 
 html, body {
   @apply bg-[#F4F5F9] dark:bg-[#0A0E1A] text-[#1E2229] dark:text-[#FFFFFF] antialiased;
-  font-family: var(--font-pretendard);
+  /* Falls back to the default font (Pretendard) until the user picks one in Settings */
+  font-family: var(--app-font, var(--font-pretendard));
   height: 100%;
 }
 

@@ -62,10 +62,12 @@ export default function App() {
   };
 
   const applyFontFamily = (font: string) => {
-    if (font === 'myeongjo') document.documentElement.style.fontFamily = 'var(--font-myeongjo)';
-    else if (font === 'gowun') document.documentElement.style.fontFamily = 'var(--font-gowun)';
-    else if (font === 'jua') document.documentElement.style.fontFamily = 'var(--font-jua)';
-    else document.documentElement.style.fontFamily = 'var(--font-pretendard)';
+    // Default to Pretendard until the user explicitly chooses another font.
+    let value = 'var(--font-pretendard)';
+    if (font === 'myeongjo') value = 'var(--font-myeongjo)';
+    else if (font === 'gowun') value = 'var(--font-gowun)';
+    else if (font === 'jua') value = 'var(--font-jua)';
+    document.documentElement.style.setProperty('--app-font', value);
   };
 
   // Load initially from local storage

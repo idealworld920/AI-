@@ -395,10 +395,12 @@ export function SettingsModal({ onClose, nickname, lang, setLang, isPremium, onL
               onClick={() => {
                 setFontFamily(font.id);
                 saveSettings({ fontFamily: font.id });
-                if (font.id === 'myeongjo') document.documentElement.style.fontFamily = 'var(--font-myeongjo)';
-                else if (font.id === 'gowun') document.documentElement.style.fontFamily = 'var(--font-gowun)';
-                else if (font.id === 'jua') document.documentElement.style.fontFamily = 'var(--font-jua)';
-                else document.documentElement.style.fontFamily = 'var(--font-pretendard)';
+                // Default to Pretendard; only override once the user picks a font here.
+                let value = 'var(--font-pretendard)';
+                if (font.id === 'myeongjo') value = 'var(--font-myeongjo)';
+                else if (font.id === 'gowun') value = 'var(--font-gowun)';
+                else if (font.id === 'jua') value = 'var(--font-jua)';
+                document.documentElement.style.setProperty('--app-font', value);
               }}
               className={`p-3 rounded-xl border text-sm text-center transition-colors ${fontFamily === font.id ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-600 dark:text-indigo-300 font-bold' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/5 text-slate-700 dark:text-slate-300 hover:bg-black/10 dark:hover:bg-white/10'}`}
               style={{ fontFamily: `var(--font-${font.id})` }}
