@@ -1,6 +1,8 @@
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { LightOrb } from './LightOrb';
+import { LegalModal } from './LegalModal';
+import { getLegalDoc, LegalDocId } from './legalContent';
 
 interface LoginProps {
   onLogin: () => void;
@@ -14,7 +16,8 @@ const translations: Record<string, any> = {
     desc: '당신만의 비밀을 안전하게 보관할 공간을 준비 중입니다.',
     start: '시작하기 (베타 버전)',
     connecting: '보안 채널 연결 중...',
-    success: '성공적으로 연결되었습니다. 본인 인증 완료. 안전 서버로 이동합니다.'
+    success: '성공적으로 연결되었습니다. 본인 인증 완료. 안전 서버로 이동합니다.',
+    secureNote: '당신의 고민은 단말기에 암호화되어 안전하게 보관됩니다.'
   },
   en: {
     title: 'Mind Station Access',
@@ -22,7 +25,8 @@ const translations: Record<string, any> = {
     desc: 'Preparing a secure space to keep your secrets safe.',
     start: 'Start (Beta Version)',
     connecting: 'Establishing secure channel...',
-    success: 'Successfully connected. Navigating to the secure server.'
+    success: 'Successfully connected. Navigating to the secure server.',
+    secureNote: 'Your worries are encrypted and safely stored on your device.'
   },
   ja: {
     title: 'マインドステーション・アクセス',
@@ -30,14 +34,16 @@ const translations: Record<string, any> = {
     desc: '秘密を安全に保管する空間を準備しています。',
     start: 'はじめる (ベータ版)',
     connecting: '暗号化チャンネルを構築中...',
-    success: '接続に成功しました。安全なサーバーに移動します。'
+    success: '接続に成功しました。安全なサーバーに移動します。',
+    secureNote: 'あなたの悩みは端末に暗号化され安全に保管されます。'
   }
 };
 
 export function Login({ onLogin, lang }: LoginProps) {
   const [connecting, setConnecting] = useState(false);
   const [success, setSuccess] = useState(false);
-  
+  const [openDoc, setOpenDoc] = useState<LegalDocId | null>(null);
+
   const t = translations[lang as 'ko' | 'en' | 'ja'] || translations.en;
 
   const handleLogin = () => {
@@ -137,9 +143,39 @@ export function Login({ onLogin, lang }: LoginProps) {
             </motion.div>
           )}
 
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2 }}
+            className="pt-8 space-y-1 text-center"
+          >
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-500">{t.secureNote}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <button
+                type="button"
+                onClick={() => setOpenDoc('privacy')}
+                className="underline underline-offset-2 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors"
+              >
+                {getLegalDoc('privacy', lang).title}
+              </button>
+              <span className="mx-1.5 opacity-60">&amp;</span>
+              <button
+                type="button"
+                onClick={() => setOpenDoc('anonymity')}
+                className="underline underline-offset-2 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors"
+              >
+                {getLegalDoc('anonymity', lang).title}
+              </button>
+            </p>
+          </motion.div>
+
         </div>
       </motion.div>
       </div>
+
+      <AnimatePresence>
+        {openDoc && <LegalModal docId={openDoc} lang={lang} onClose={() => setOpenDoc(null)} />}
+      </AnimatePresence>
     </div>
   );
 }

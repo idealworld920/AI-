@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, ChevronRight, User, Shield, Sparkles } from 'lucide-react';
 import { BackgroundParticles } from './BackgroundParticles';
+import { LegalModal } from './LegalModal';
+import { getLegalDoc, LegalDocId } from './legalContent';
 
 interface SignupWizardProps {
   lang: string;
@@ -15,6 +17,9 @@ export function SignupWizard({ lang, initialNickname, onComplete }: SignupWizard
   // Terms State
   const [terms, setTerms] = useState({ t1: false, t2: false, t3: false });
   const allRequired = terms.t1 && terms.t2;
+
+  // Currently opened legal document (null = none)
+  const [openDoc, setOpenDoc] = useState<LegalDocId | null>(null);
 
   // Profile State
   const [nick, setNick] = useState(initialNickname || 'Guest');
@@ -113,17 +118,34 @@ export function SignupWizard({ lang, initialNickname, onComplete }: SignupWizard
         </button>
 
         <div className="space-y-3 px-2">
-           {[ { id: 't1', text: t.term1 }, { id: 't2', text: t.term2 }, { id: 't3', text: t.term3 } ].map((term) => (
-             <button
-               key={term.id}
-               onClick={() => setTerms(prev => ({ ...prev, [term.id]: !(prev as any)[term.id] }))}
-               className="w-full flex items-center gap-3 text-left text-sm group"
-             >
-                <div className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${(terms as any)[term.id] ? 'bg-indigo-500 text-white' : 'border border-slate-300 dark:border-slate-500 group-hover:border-slate-400'}`}>
-                   {(terms as any)[term.id] && <Check size={14} />}
-                </div>
-                <span className={`flex-1 transition-colors ${(terms as any)[term.id] ? 'text-slate-700 dark:text-slate-300' : 'text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-400'}`}>{term.text}</span>
-             </button>
+           {[
+             { id: 't1', text: t.term1, docs: ['privacy', 'terms'] as LegalDocId[] },
+             { id: 't2', text: t.term2, docs: ['aiTraining'] as LegalDocId[] },
+             { id: 't3', text: t.term3, docs: ['marketing'] as LegalDocId[] },
+           ].map((term) => (
+             <div key={term.id} className="space-y-1.5">
+               <button
+                 onClick={() => setTerms(prev => ({ ...prev, [term.id]: !(prev as any)[term.id] }))}
+                 className="w-full flex items-center gap-3 text-left text-sm group"
+               >
+                  <div className={`w-5 h-5 shrink-0 rounded flex items-center justify-center transition-colors ${(terms as any)[term.id] ? 'bg-indigo-500 text-white' : 'border border-slate-300 dark:border-slate-500 group-hover:border-slate-400'}`}>
+                     {(terms as any)[term.id] && <Check size={14} />}
+                  </div>
+                  <span className={`flex-1 transition-colors ${(terms as any)[term.id] ? 'text-slate-700 dark:text-slate-300' : 'text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-400'}`}>{term.text}</span>
+               </button>
+               <div className="flex flex-wrap gap-x-3 gap-y-1 pl-8">
+                  {term.docs.map((docId) => (
+                    <button
+                      key={docId}
+                      type="button"
+                      onClick={() => setOpenDoc(docId)}
+                      className="text-xs text-indigo-500 dark:text-indigo-300 underline underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-200 transition-colors"
+                    >
+                      {getLegalDoc(docId, lang).title} ›
+                    </button>
+                  ))}
+               </div>
+             </div>
            ))}
         </div>
       </div>
@@ -272,6 +294,10 @@ export function SignupWizard({ lang, initialNickname, onComplete }: SignupWizard
           {step === 2 && renderIntro()}
         </AnimatePresence>
       </div>
+
+      <AnimatePresence>
+        {openDoc && <LegalModal docId={openDoc} lang={lang} onClose={() => setOpenDoc(null)} />}
+      </AnimatePresence>
     </div>
   );
 }
