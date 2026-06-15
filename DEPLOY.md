@@ -11,11 +11,11 @@
 ## 1회만 하면 되는 사전 설정
 
 아래는 본인 PC나 [Cloud Shell](https://shell.cloud.google.com)에서 `gcloud`로 한 번만
-실행하면 됩니다. `PROJECT_ID`만 본인 것으로 바꾸세요.
+실행하면 됩니다. 프로젝트 ID(`ai-healing-f282a`)는 이미 채워져 있습니다.
 
 ```bash
 # 0) 변수
-export PROJECT_ID="your-gcp-project-id"
+export PROJECT_ID="ai-healing-f282a"     # 워크플로의 env.PROJECT_ID와 동일해야 함
 export REGION="asia-northeast3"          # 서울. 워크플로의 REGION과 동일해야 함
 export SA_NAME="github-deployer"
 
@@ -56,11 +56,11 @@ cat key.json   # 전체 내용 복사
 ## 2. GitHub 시크릿 등록
 
 저장소 → **Settings → Secrets and variables → Actions → New repository secret** 에서
-아래 3개를 추가합니다.
+아래 2개를 추가합니다. (프로젝트 ID는 워크플로의 `env.PROJECT_ID`에 직접 들어 있어
+시크릿으로 등록할 필요가 없습니다.)
 
 | 시크릿 이름        | 값                                                        |
 | ------------------ | --------------------------------------------------------- |
-| `GCP_PROJECT_ID`   | GCP 프로젝트 ID                                           |
 | `GCP_SA_KEY`       | 위 `key.json` **파일 전체 내용**(JSON 그대로 붙여넣기)    |
 | `GEMINI_API_KEY`   | Gemini API 키                                             |
 
