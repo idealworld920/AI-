@@ -1,5 +1,19 @@
 {
   "entities": {
+    "Account": {
+      "title": "Account",
+      "description": "User login credentials and mappings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "nickname": { "type": "string" },
+        "avatarId": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "username", "passwordHash", "nickname", "avatarId", "createdAt"]
+    },
     "Post": {
       "title": "Post",
       "description": "A community post",
@@ -30,9 +44,41 @@
         "createdAt": { "type": "number" }
       },
       "required": ["userId", "authorNick", "authorAvatarId", "content", "isAi", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "avatarId": { "type": "number" },
+        "lang": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "nickname", "avatarId", "lang", "createdAt"]
+    },
+    "CalendarRecord": {
+      "title": "CalendarRecord",
+      "description": "Daily emotion and frequency record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "emotion": { "type": "string" },
+        "hzSum": { "type": "number" },
+        "hzCount": { "type": "number" },
+        "hzAverage": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["userId", "date", "emotion", "hzSum", "hzCount", "hzAverage", "updatedAt"]
     }
   },
   "firestore": {
+    "accounts/{username}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "User custom login credentials index, keyed by unique username"
+    },
     "posts/{postId}": {
       "schema": { "$ref": "#/entities/Post" },
       "description": "Community posts collection"
@@ -40,6 +86,14 @@
     "posts/{postId}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/Comment" },
       "description": "Comments on a post"
+    },
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles collection"
+    },
+    "users/{userId}/calendar/{date}": {
+      "schema": { "$ref": "#/entities/CalendarRecord" },
+      "description": "User daily calendar records"
     }
   }
 }

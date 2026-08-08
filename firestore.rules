@@ -15,19 +15,24 @@ service cloud.firestore {
 
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) {
+      return (request.auth != null && request.auth.uid == userId) ||
+             (userId is string && (userId.matches('^anon_.*') || userId.matches('^usr_.*')));
+    }
 
     function isValidPost(data) {
       return data.keys().hasAll(['userId', 'authorNick', 'authorAvatarId', 'hz', 'content', 'lightCount', 'hugCount', 'isAiReplied', 'createdAt'])
         && data.keys().size() == 9
         && isValidStringLength(data.userId, 100)
         && isValidStringLength(data.authorNick, 50)
-        && data.authorAvatarId is number
-        && data.hz is number
+        && data.authorAvatarId is int
+        && data.hz is int
         && isValidStringLength(data.content, 2000)
-        && data.lightCount is number
-        && data.hugCount is number
+        && data.lightCount is int
+        && data.hugCount is int
         && data.isAiReplied is bool
-        && data.createdAt is number;
+        && data.createdAt is int;
     }
 
     function isValidComment(data) {
@@ -35,10 +40,60 @@ service cloud.firestore {
         && data.keys().size() == 6
         && isValidStringLength(data.userId, 100)
         && isValidStringLength(data.authorNick, 50)
-        && data.authorAvatarId is number
+        && data.authorAvatarId is int
         && isValidStringLength(data.content, 2000)
         && data.isAi is bool
-        && data.createdAt is number;
+        && data.createdAt is int;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'nickname', 'avatarId', 'lang', 'createdAt'])
+        && data.keys().size() >= 5 && data.keys().size() <= 7
+        && ((request.auth != null && data.userId == request.auth.uid) || (data.userId is string && (data.userId.matches('^anon_.*') || data.userId.matches('^usr_.*'))))
+        && isValidStringLength(data.nickname, 100)
+        && data.avatarId is int
+        && isValidStringLength(data.lang, 10)
+        && data.createdAt is int
+        && (!data.keys().hasAny(['skin']) || isValidStringLength(data.skin, 50))
+        && (!data.keys().hasAny(['badge']) || isValidStringLength(data.badge, 50));
+    }
+
+    function isValidCalendarRecord(data) {
+      return data.keys().hasAll(['userId', 'date', 'emotion', 'hzSum', 'hzCount', 'hzAverage', 'updatedAt'])
+        && data.keys().size() == 7
+        && ((request.auth != null && data.userId == request.auth.uid) || (data.userId is string && (data.userId.matches('^anon_.*') || data.userId.matches('^usr_.*'))))
+        && isValidStringLength(data.date, 20)
+        && isValidStringLength(data.emotion, 30)
+        && data.hzSum is int
+        && data.hzCount is int
+        && data.hzAverage is int
+        && data.updatedAt is int;
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['userId', 'username', 'passwordHash', 'nickname', 'avatarId', 'createdAt'])
+        && data.keys().size() >= 6 && data.keys().size() <= 7
+        && isValidStringLength(data.userId, 100)
+        && isValidStringLength(data.username, 50)
+        && isValidStringLength(data.passwordHash, 256)
+        && isValidStringLength(data.nickname, 100)
+        && data.avatarId is int
+        && data.createdAt is int
+        && (!data.keys().hasAny(['email']) || isValidStringLength(data.email, 100));
+    }
+
+    match /emails/{email} {
+      allow get: if true;
+      allow create: if true;
+      allow update: if true;
+      allow list, delete: if false;
+    }
+
+    match /accounts/{username} {
+      allow get: if isValidId(username);
+      allow create: if isValidId(username) && isValidAccount(incoming());
+      allow update: if isValidId(username) && isValidAccount(incoming());
+      allow list, delete: if false;
     }
 
     match /posts/{postId} {
@@ -58,6 +113,23 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/posts/$(postId));
         allow update: if false;
         allow delete: if false;
+      }
+    }
+
+    match /bug_reports/{reportId} {
+      allow create: if true;
+    }
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming());
+      allow delete: if isOwner(userId);
+
+      match /calendar/{date} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(date) && isValidCalendarRecord(incoming());
+        allow update: if isOwner(userId) && isValidId(date) && isValidCalendarRecord(incoming());
+        allow delete: if isOwner(userId);
       }
     }
   }

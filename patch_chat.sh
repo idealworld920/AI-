@@ -1,0 +1,6 @@
+#!/bin/bash
+sed -i 's/detected_emotion 필드에 (STRESS\/DEPRESSION\/LONELY\/CALM) 중 하나로 정확히 매핑하여 JSON으로만 반환해줘./detected_emotion 필드에 (STRESS\/DEPRESSION\/LONELY\/CALM) 중 하나로 매핑하고, 위기 수위를 crisis_level 필드에 (NORMAL\/WARNING\/CRISIS) 중 하나로 판별하여 JSON으로 반환해줘. 위급한 경우 CRISIS를 선택해./g' server.ts
+sed -i 's/map their strongest feeling to '\''detected_emotion'\'' (STRESS\/DEPRESSION\/LONELY\/CALM). Use JSON only./map their strongest feeling to '\''detected_emotion'\'' (STRESS\/DEPRESSION\/LONELY\/CALM), and assess crisis level to '\''crisis_level'\'' (NORMAL\/WARNING\/CRISIS). If it is an urgent crisis, output CRISIS. Use JSON only./g' server.ts
+sed -i 's/最も強く感じられる感情を「detected_emotion」に（STRESS\/DEPRESSION\/LONELY\/CALM）マッピングし、JSONでのみ返してください。/最も強く感じられる感情を「detected_emotion」に（STRESS\/DEPRESSION\/LONELY\/CALM）マッピングし、危機レベルを「crisis_level」に（NORMAL\/WARNING\/CRISIS）評価してJSONでのみ返してください。切迫した危機の場合は CRISIS を指定します。/g' server.ts
+sed -i 's/                  orb_action: { type: "STRING" as any }/                  orb_action: { type: "STRING" as any },\n                  crisis_level: { type: "STRING" as any }/g' server.ts
+sed -i 's/                required: \["reply", "detected_emotion", "orb_action"\]/                required: ["reply", "detected_emotion", "orb_action", "crisis_level"]/g' server.ts
